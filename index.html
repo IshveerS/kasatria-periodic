@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kasatria – People Table</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root{
+    --red:#EF3022; --orange:#FDCA35; --green:#3A9F48;
+    --ink:#e8fbff; --accent:#7fffd4;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+  /* ---------- Login (Image A) ---------- */
+  #login{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:#f4f5f7}
+  .card{width:min(440px,90vw);padding:56px 40px;background:#fff;border:1px solid #e6e8ec;border-radius:8px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.04)}
+  .card h1{margin:0 0 14px;font-size:22px;font-weight:400;color:#333}
+  .card p{margin:0 0 34px;font-size:11px;color:#555}
+  .gbtn{display:inline-flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border:0;border-radius:6px;background:#4c84ec;color:#fff;font-size:13px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .gbtn:hover{background:#3f76dd}
+  .gbtn .g{display:grid;place-items:center;width:28px;height:28px;background:#fff;border-radius:4px}
+  #loginMsg{margin-top:20px;min-height:16px;font-size:12px;color:#c0392b}
+  #demoLink{margin-top:10px;font-size:11px;color:#888;background:none;border:0;cursor:pointer;text-decoration:underline}
+
+  /* ---------- Scene ---------- */
+  #container{position:absolute;inset:0}
+  #status{position:fixed;inset:0;display:none;place-items:center;color:var(--accent);font-size:14px;letter-spacing:.05em;z-index:10;pointer-events:none}
+
+  .element{
+    width:120px;height:160px;position:relative;cursor:default;
+    border:1px solid var(--c);border-radius:4px;
+    background:color-mix(in srgb,var(--c) 18%,#000);
+    box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent);
+    color:#fff;text-align:center;
+  }
+  .element:hover{box-shadow:0 0 22px var(--c);}
+  .element .country{position:absolute;top:7px;left:9px;font-size:11px;opacity:.9}
+  .element .age{position:absolute;top:7px;right:9px;font-size:11px;opacity:.9}
+  .element .photo{position:absolute;top:26px;left:50%;transform:translateX(-50%);width:84px;height:84px;object-fit:cover;border-radius:2px;background:#222}
+  .element .name{position:absolute;left:4px;right:4px;top:117px;font-size:11px;font-weight:700;line-height:1.15;max-height:26px;overflow:hidden}
+  .element .interest{position:absolute;left:4px;right:4px;bottom:8px;font-size:10px;opacity:.85}
+
+  #menu{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:10;display:none;align-items:center;gap:18px}
+  #menu .btns{display:flex;gap:4px}
+  #menu button.layout{padding:6px 12px;border:1px solid rgba(127,255,212,.45);background:rgba(0,40,40,.5);color:var(--accent);font:12px/1 system-ui,sans-serif;letter-spacing:.04em;cursor:pointer}
+  #menu button.layout:hover,#menu button.layout.active{background:rgba(127,255,212,.25);color:#fff}
+  .legend{display:flex;align-items:center;gap:10px;padding:5px 10px;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:11px}
+  .legend .bar{width:140px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--red) 0 33%,var(--orange) 33% 66%,var(--green) 66%)}
+  .legend small{display:block;opacity:.7;font-size:10px}
+
+  #user{position:fixed;top:14px;right:16px;z-index:10;display:none;align-items:center;gap:10px;color:#cfe;font-size:12px}
+  #user img{width:26px;height:26px;border-radius:50%}
+  #user button{background:none;border:1px solid rgba(255,255,255,.35);color:#cfe;padding:4px 10px;cursor:pointer;font-size:11px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="card">
+    <h1>Welcome Back</h1>
+    <p>Sign in with your Google account to view the data.</p>
+    <button class="gbtn" id="signIn">
+      <span class="g"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.9-6.1C.9 16.4 0 20.100 0 24s.9 7.600 2.600 10.800l7.900-6.100z"/><path fill="#34A853" d="M24 48c6.500 0 11.900-2.100 15.900-5.800l-7.500-5.800c-2.100 1.400-4.800 2.300-8.400 2.300-6.300 0-11.600-4.100-13.500-9.800l-7.900 6.100C6.500 42.600 14.600 48 24 48z"/></svg></span>
+      Sign in with Google
+    </button>
+    <div id="loginMsg"></div>
+    <button id="demoLink" hidden>Preview layouts with the local sample CSV</button>
+  </div>
+</div>
+
+<div id="container"></div>
+<div id="status">Loading data…</div>
+
+<div id="user"><img id="avatar" alt=""><span id="uname"></span><button id="signOut">Sign out</button></div>
+
+<div id="menu">
+  <div class="btns">
+    <button class="layout" data-layout="table">TABLE</button>
+    <button class="layout" data-layout="sphere">SPHERE</button>
+    <button class="layout" data-layout="helix">HELIX</button>
+    <button class="layout" data-layout="grid">GRID</button>
+  </div>
+  <div class="legend">
+    <span>Net worth</span>
+    <div class="bar"></div>
+    <div><span>&lt;$100K</span> · <span>&gt;$100K</span> · <span>&gt;$200K</span></div>
+  </div>
+</div>
+
+<script async defer src="https://accounts.google.com/gsi/client" onload="window.gisReady&&window.gisReady()"></script>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { TrackballControls } from 'three/addons/controls/TrackballControls.js';
+import { CSS3DRenderer, CSS3DObject } from 'three/addons/renderers/CSS3DRenderer.js';
+
+/* =====================  CONFIG – edit these three values  ===================== */
+const CONFIG = {
+  CLIENT_ID: '535746229793-ing03l6f98uosfol9g4d4mreothjjf6f.apps.googleusercontent.com',
+  SHEET_ID:  '1pI9XPt81FHCLgK9ogI_SS-YSc3p2GrFrO4WldFKvWzs',
+  RANGE:     'A1:F201',
+  SCOPES:    'https://www.googleapis.com/auth/spreadsheets.readonly openid profile email',
+  SAMPLE_CSV:'Data_Template.csv'
+};
+/* ============================================================================== */
+
+const $ = id => document.getElementById(id);
+const COLORS = { red:'#EF3022', orange:'#FDCA35', green:'#3A9F48' };
+
+/* ---------- Google sign-in (Google Identity Services, OAuth token flow) ---------- */
+let tokenClient = null, accessToken = null;
+const configured = !CONFIG.CLIENT_ID.startsWith('YOUR_');
+
+window.gisReady = initGis;
+if (window.google?.accounts) initGis();
+function initGis(){
+  if (!configured || tokenClient) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: CONFIG.CLIENT_ID,
+    scope: CONFIG.SCOPES,
+    callback: onToken,
+    error_callback: e => $('loginMsg').textContent = 'Sign-in failed: ' + (e.type || e.message || 'unknown error')
+  });
+}
+$('signIn').onclick = () => {
+  if (!configured) { $('loginMsg').textContent = 'Set CONFIG.CLIENT_ID in index.html first.'; return; }
+  if (!tokenClient) { $('loginMsg').textContent = 'Google script still loading – try again.'; return; }
+  tokenClient.requestAccessToken({ prompt: 'select_account' });
+};
+$('signOut').onclick = () => {
+  if (accessToken) google.accounts.oauth2.revoke(accessToken, () => {});
+  location.reload();
+};
+
+async function onToken(resp){
+  if (resp.error) { $('loginMsg').textContent = 'Sign-in failed: ' + resp.error; return; }
+  accessToken = resp.access_token;
+  $('login').style.display = 'none';
+  $('status').style.display = 'grid';
+  try {
+    fetch('https://www.googleapis.com/oauth2/v3/userinfo', { headers:{ Authorization:'Bearer '+accessToken } })
+      .then(r => r.json()).then(u => {
+        $('uname').textContent = u.name || u.email || '';
+        if (u.picture) $('avatar').src = u.picture; else $('avatar').remove();
+        $('user').style.display = 'flex';
+      }).catch(()=>{});
+    const rows = await fetchSheet();
+    start(rows);
+  } catch (e) {
+    $('status').textContent = 'Could not load the sheet: ' + e.message;
+  }
+}
+
+/* ---------- Data ---------- */
+async function fetchSheet(){
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${CONFIG.SHEET_ID}/values/${encodeURIComponent(CONFIG.RANGE)}?valueRenderOption=FORMATTED_VALUE`;
+  const r = await fetch(url, { headers:{ Authorization:'Bearer '+accessToken } });
+  if (!r.ok) throw new Error(`Sheets API ${r.status} – check SHEET_ID, RANGE and sharing`);
+  return (await r.json()).values || [];
+}
+
+function parseCSV(text){
+  const rows=[]; let row=[], cur='', q=false;
+  for (let i=0;i<text.length;i++){
+    const c=text[i];
+    if (q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if (c==='"') q=true;
+    else if (c===','){ row.push(cur); cur=''; }
+    else if (c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(cur); rows.push(row); row=[]; cur=''; }
+    else cur+=c;
+  }
+  if (cur||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+
+function toPeople(rows){
+  const head = rows[0].map(h => h.trim().toLowerCase().replace(/\s+/g,''));
+  const idx = k => head.indexOf(k);
+  const [iN,iP,iA,iC,iI,iW] = ['name','photo','age','country','interest','networth'].map(idx);
+  return rows.slice(1).filter(r => r[iN]).map(r => ({
+    name: r[iN].trim(), photo: (r[iP]||'').trim(), age: (r[iA]||'').trim(),
+    country: (r[iC]||'').trim(), interest: (r[iI]||'').trim(),
+    worthText: (r[iW]||'').trim(),
+    worth: parseFloat((r[iW]||'').replace(/[^0-9.\-]/g,'')) || 0
+  }));
+}
+
+/* Red < $100K, Orange > $100K, Green > $200K */
+const tier = w => w > 200000 ? 'green' : w > 100000 ? 'orange' : 'red';
+
+/* Optional offline preview using the CSV next to this page */
+if (!configured) $('demoLink').hidden = false;
+$('demoLink').onclick = async () => {
+  try {
+    const t = await (await fetch(CONFIG.SAMPLE_CSV)).text();
+    $('login').style.display = 'none';
+    start(parseCSV(t));
+  } catch(e){ $('loginMsg').textContent = 'Could not load ' + CONFIG.SAMPLE_CSV + ' (serve the folder over http).'; }
+};
+
+/* ---------- Three.js CSS3D scene ---------- */
+let camera, scene, renderer, controls, started = false;
+const objects = [];
+const targets = { table:[], sphere:[], helix:[], grid:[] };
+let anim = [];
+
+function start(rows){
+  if (started) return; started = true;
+  const people = toPeople(rows).slice(0, 200);
+  $('status').style.display = 'none';
+  $('menu').style.display = 'flex';
+
+  camera = new THREE.PerspectiveCamera(40, innerWidth/innerHeight, 1, 10000);
+  camera.position.z = 3000;
+  scene = new THREE.Scene();
+
+  people.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'element';
+    el.style.setProperty('--c', COLORS[tier(p.worth)]);
+    el.title = `${p.name} – ${p.worthText}`;
+
+    const country = document.createElement('div'); country.className='country'; country.textContent = p.country;
+    const age = document.createElement('div'); age.className='age'; age.textContent = p.age;
+    const img = document.createElement('img'); img.className='photo'; img.alt=''; img.loading='lazy';
+    if (/^https?:\/\//i.test(p.photo)) img.src = p.photo;
+    const name = document.createElement('div'); name.className='name'; name.textContent = p.name;
+    const interest = document.createElement('div'); interest.className='interest'; interest.textContent = p.interest;
+    el.append(country, age, img, name, interest);
+
+    const obj = new CSS3DObject(el);
+    obj.position.set(Math.random()*4000-2000, Math.random()*4000-2000, Math.random()*4000-2000);
+    scene.add(obj); objects.push(obj);
+  });
+  const n = objects.length;
+
+  const make = (pos, look) => { const o = new THREE.Object3D(); o.position.copy(pos); if (look) o.lookAt(look); return o; };
+
+  /* TABLE – 20 columns x 10 rows */
+  for (let i=0;i<n;i++){
+    const col = i % 20, row = Math.floor(i/20);
+    targets.table.push(make(new THREE.Vector3((col-9.5)*140, -(row-4.5)*180, 0)));
+  }
+
+  /* SPHERE */
+  const v = new THREE.Vector3();
+  for (let i=0;i<n;i++){
+    const phi = Math.acos(-1 + 2*i/n), theta = Math.sqrt(n*Math.PI)*phi;
+    const pos = new THREE.Vector3().setFromSphericalCoords(900, phi, theta);
+    targets.sphere.push(make(pos, v.copy(pos).multiplyScalar(2)));
+  }
+
+  /* DOUBLE HELIX – two strands, 180° apart, tiles alternate between strands */
+  const perStrand = Math.ceil(n/2);
+  for (let i=0;i<n;i++){
+    const strand = i % 2, k = Math.floor(i/2);
+    const theta = k*0.35 + strand*Math.PI;
+    const y = -(k - (perStrand-1)/2) * 16;
+    const pos = new THREE.Vector3(Math.sin(theta)*900, y, Math.cos(theta)*900);
+    targets.helix.push(make(pos, new THREE.Vector3(pos.x*2, y, pos.z*2)));
+  }
+
+  /* GRID – 5 (z) x 4 (y) x 10 (x) */
+  for (let i=0;i<n;i++){
+    const x = i % 10, y = Math.floor(i/10) % 4, z = Math.floor(i/40);
+    targets.grid.push(make(new THREE.Vector3((x-4.5)*200, -(y-1.5)*240, (z-2)*450)));
+  }
+
+  renderer = new CSS3DRenderer();
+  renderer.setSize(innerWidth, innerHeight);
+  $('container').appendChild(renderer.domElement);
+
+  controls = new TrackballControls(camera, renderer.domElement);
+  controls.minDistance = 500; controls.maxDistance = 6000;
+
+  document.querySelectorAll('button.layout').forEach(b => b.onclick = () => transform(b.dataset.layout, 1800));
+  addEventListener('resize', () => {
+    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  });
+
+  transform('table', 2000);
+  loop();
+}
+
+const ease = t => t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
+
+function transform(name, duration){
+  document.querySelectorAll('button.layout').forEach(b => b.classList.toggle('active', b.dataset.layout===name));
+  const now = performance.now();
+  anim = objects.map((o,i) => {
+    const t = targets[name][i];
+    return {
+      o, t0: now, dur: duration + Math.random()*duration,
+      p0: o.position.clone(), q0: o.quaternion.clone(),
+      p1: t.position, q1: t.quaternion
+    };
+  });
+}
+
+function loop(){
+  requestAnimationFrame(loop);
+  const now = performance.now();
+  for (const a of anim){
+    const k = ease(Math.min(1, (now - a.t0)/a.dur));
+    a.o.position.lerpVectors(a.p0, a.p1, k);
+    a.o.quaternion.slerpQuaternions(a.q0, a.q1, k);
+  }
+  controls.update();
+  renderer.render(scene, camera);
+}
+</script>
+</body>
+</html>
